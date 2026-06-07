@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#4F46E5">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>决策笔记</title>
+<link rel="manifest" href="/manifest.json">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--primary:#4F46E5;--primary-light:#818CF8;--bg:#F8FAFC;--card:#FFF;--text:#1E293B;--text2:#64748B;--border:#E2E8F0;--danger:#EF4444;--radius:12px;--shadow:0 1px 3px rgba(0,0,0,.1)}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+.hidden{display:none!important}
+
+/* 登录 */
+#loginPage{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px;background:linear-gradient(135deg,#667eea,#764ba2)}
+.login-card{background:#fff;border-radius:20px;padding:40px 32px;width:100%;max-width:400px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.login-card h1{text-align:center;font-size:28px;margin-bottom:8px;color:var(--primary)}
+.login-card p{text-align:center;color:var(--text2);margin-bottom:32px;font-size:14px}
+.form-group{margin-bottom:20px}
+.form-group label{display:block;font-size:14px;font-weight:600;margin-bottom:6px;color:var(--text)}
+.form-group input,.form-group textarea{width:100%;padding:12px 16px;border:2px solid var(--border);border-radius:10px;font-size:16px;outline:none;font-family:inherit;transition:border-color .2s}
+.form-group textarea{resize:vertical;min-height:80px}
+.form-group input:focus,.form-group textarea:focus{border-color:var(--primary)}
+.btn{width:100%;padding:14px;border:none;border-radius:10px;font-size:16px;font-weight:600;cursor:pointer;transition:all .2s}
+.btn-primary{background:var(--primary);color:#fff}
+.btn-primary:hover{background:#3730A3}
+.btn-secondary{background:var(--border);color:var(--text)}
+.btn-sm{padding:8px 16px;font-size:14px;width:auto}
+.btn-icon{width:auto;padding:8px 12px;background:transparent;border:1px solid var(--border);border-radius:8px;cursor:pointer;font-size:18px}
+.auth-switch{text-align:center;margin-top:16px;font-size:14px;color:var(--text2)}
+.auth-switch a{color:var(--primary);cursor:pointer;font-weight:600}
+.error-msg{color:var(--danger);font-size:14px;margin-top:8px;text-align:center}
+
+/* 主布局 */
+#app{display:flex;flex-direction:column;height:100vh}
+.top-bar{background:#fff;padding:16px 20px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100}
+.top-bar h2{font-size:20px;color:var(--primary)}
+.top-bar .user-info{display:flex;align-items:center;gap:12px;font-size:14px;color:var(--text2)}
+.top-bar .avatar{width:32px;height:32px;border-radius:50%;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;cursor:pointer}
+.main-content{flex:1;overflow-y:auto;padding:20px;max-width:800px;margin:0 auto;width:100%}
+
+/* 决策列表 */
+.decision-list{display:flex;flex-direction:column;gap:12px}
+.decision-card{background:var(--card);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);cursor:pointer;transition:all .2s;border:1px solid var(--border)}
+.decision-card:hover{box-shadow:0 10px 15px -3px rgba(0,0,0,.1);transform:translateY(-2px)}
+.decision-card h3{font-size:18px;margin-bottom:8px}
+.decision-card .meta{display:flex;gap:16px;font-size:13px;color:var(--text2);flex-wrap:wrap}
+.decision-card .preview{margin-top:8px;font-size:14px;color:var(--text2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tag{display:inline-block;padding:3px 10px;border-radius:20px;font-size:12px;background:#EEF2FF;color:var(--primary);margin:4px 4px 0 0}
+.empty-state{text-align:center;padding:60px 20px;color:var(--text2)}
+.empty-state .icon{font-size:64px;margin-bottom:16px}
+.empty-state h3{font-size:20px;margin-bottom:8px;color:var(--text)}
+
+/* 详情 */
+#detailPage{position:fixed;top:0;left:0;right:0;bottom:0;background:var(--bg);z-index:200;overflow-y:auto}
+.detail-header{background:#fff;padding:16px 20px;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:10}
+.detail-header .back-btn{background:none;border:none;font-size:24px;cursor:pointer;padding:4px;color:var(--text)}
+.detail-header h2{font-size:18px;flex:1}
+.detail-body{padding:20px;max-width:800px;margin:0 auto}
+.detail-section{background:#fff;border-radius:var(--radius);padding:20px;margin-bottom:16px;box-shadow:var(--shadow)}
+.detail-section h3{font-size:14px;color:var(--text2);margin-bottom:8px;letter-spacing:.5px}
+.detail-section .content{font-size:16px;line-height:1.6;white-space:pre-wrap}
+.improvement-item{display:flex;align-items:flex-start;gap:12px;padding:12px 0;border-bottom:1px solid var(--border)}
+.improvement-item:last-child{border-bottom:none}
+.improvement-item .num{width:24px;height:24px;border-radius:50%;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;flex-shrink:0}
+.improvement-item .text{flex:1;font-size:15px;line-height:1.5}
+
+/* 时间线 */
+.timeline{position:relative;padding-left:24px}
+.timeline::before{content:'';position:absolute;left:8px;top:0;bottom:0;width:2px;background:var(--border)}
+.timeline-item{position:relative;padding:12px 0 12px 16px}
+.timeline-item::before{content:'';position:absolute;left:-20px;top:18px;width:12px;height:12px;border-radius:50%;background:var(--primary);border:2px solid #fff;box-shadow:0 0 0 2px var(--primary)}
+.timeline-item .time{font-size:12px;color:var(--text2)}
+.timeline-item .msg{font-size:14px;font-weight:600;margin:2px 0}
+.timeline-item .author{font-size:13px;color:var(--text2)}
+.timeline-item .actions{margin-top:8px;display:flex;gap:8px}
+
+/* 弹窗 */
+.modal-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.5);z-index:300;display:flex;align-items:center;justify-content:center;padding:20px}
+.modal{background:#fff;border-radius:16px;padding:24px;width:100%;max-width:500px;max-height:90vh;overflow-y:auto}
+.modal h3{font-size:20px;margin-bottom:20px}
+.modal .btn-row{display:flex;gap:12px;margin-top:20px}
+.modal .btn-row .btn{flex:1}
+.imp-row{display:flex;gap:8px;margin-bottom:8px;align-items:center}
+.imp-row input{flex:1;padding:10px 12px;border:2px solid var(--border);border-radius:8px;font-size:14px;outline:none}
+.imp-row input:focus{border-color:var(--primary)}
+.imp-row .remove-btn{background:none;border:none;color:var(--danger);cursor:pointer;font-size:20px;padding:4px}
+.add-btn{background:none;border:1px dashed var(--border);border-radius:8px;padding:10px;width:100%;cursor:pointer;color:var(--primary);font-size:14px}
+.add-btn:hover{background:#EEF2FF}
+
+/* FAB */
+.fab{position:fixed;bottom:24px;right:24px;width:56px;height:56px;border-radius:50%;background:var(--primary);color:#fff;border:none;font-size:28px;cursor:pointer;box-shadow:0 4px 12px rgba(79,70,229,.4);display:flex;align-items:center;justify-content:center;z-index:50}
+.fab:hover{transform:scale(1.1)}
+
+/* Toast */
+.toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#1E293B;color:#fff;padding:12px 24px;border-radius:10px;font-size:14px;z-index:999;animation:toastIn .3s ease}
+@keyframes toastIn{from{opacity:0;transform:translateX(-50%) translateY(20px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+
+.loading{display:flex;align-items:center;justify-content:center;padding:40px}
+.spinner{width:32px;height:32px;border:3px solid var(--border);border-top-color:var(--primary);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.user-menu{position:absolute;top:60px;right:16px;background:#fff;border-radius:12px;box-shadow:0 10px 15px -3px rgba(0,0,0,.1);padding:8px;z-index:150;min-width:180px;border:1px solid var(--border)}
+.user-menu .menu-item{padding:10px 16px;cursor:pointer;border-radius:8px;font-size:14px}
+.user-menu .menu-item:hover{background:#F1F5F9}
+.user-menu .danger{color:var(--danger)}
+
+@media(max-width:640px){.main-content,.detail-body{padding:12px}.modal{padding:20px}.top-bar{padding:12px 16px}}
+</style>
+</head>
+<body>
+
+<div id="loginPage">
+  <div class="login-card">
+    <h1>📝 决策笔记</h1>
+    <p>记录你的每一个重要决策</p>
+    <div id="loginForm">
+      <div class="form-group"><label>👤 你的名字</label><input type="text" id="loginUsername" placeholder="输入昵称" maxlength="20"></div>
+      <div class="form-group"><label>🧮 验证：请计算</label><div id="mathQuestion" style="font-size:24px;font-weight:700;text-align:center;padding:12px;background:#F1F5F9;border-radius:10px;margin-bottom:8px"></div></div>
+      <div class="form-group"><input type="number" id="mathAnswer" placeholder="输入计算结果" style="-moz-appearance:textfield"></div>
+      <button class="btn btn-primary" onclick="handleLogin()">🚀 进入</button>
+      <div id="loginError" class="error-msg"></div>
+    </div>
+  </div>
+</div>
+
+<div id="app" class="hidden">
+  <div class="top-bar">
+    <h2>📝 决策笔记</h2>
+    <div class="user-info">
+      <span id="usernameDisplay"></span>
+      <div class="avatar" id="userAvatar" onclick="toggleMenu()"></div>
+    </div>
+  </div>
+  <div id="userMenu" class="user-menu hidden">
+    <div class="menu-item" onclick="genInvite()">🔗 生成邀请码</div>
+    <div class="menu-item danger" onclick="logout()">🚪 退出登录</div>
+  </div>
+  <div class="main-content">
+    <div id="loadingView" class="loading hidden"><div class="spinner"></div></div>
+    <div id="decisionListView">
+      <div id="decisionList" class="decision-list"></div>
+      <div id="emptyState" class="empty-state hidden">
+        <div class="icon">📋</div>
+        <h3>还没有决策记录</h3>
+        <p>点击右下角的 + 创建第一个决策</p>
+      </div>
+    </div>
+  </div>
+  <button class="fab" onclick="showCreate()">+</button>
+</div>
+
+<div id="detailPage" class="hidden">
+  <div class="detail-header">
+    <button class="back-btn" onclick="closeDetail()">←</button>
+    <h2 id="detailTitle">决策详情</h2>
+    <button class="btn-icon" onclick="showEdit()" title="编辑">✏️</button>
+    <button class="btn-icon" onclick="delDecision()" title="删除" style="color:var(--danger)">🗑️</button>
+  </div>
+  <div class="detail-body" id="detailBody"></div>
+</div>
+
+<div id="editModal" class="modal-overlay hidden">
+  <div class="modal">
+    <h3 id="modalTitle">创建决策</h3>
+    <div class="form-group"><label>标题</label><input type="text" id="editTitle" placeholder="决策标题"></div>
+    <div class="form-group"><label>决策内容</label><textarea id="editDecision" placeholder="描述你的决策..." rows="3"></textarea></div>
+    <div class="form-group"><label>决策产生原因</label><textarea id="editReason" placeholder="为什么做这个决策？" rows="2"></textarea></div>
+    <div class="form-group"><label>期望的效果</label><textarea id="editEffect" placeholder="你期望达到什么效果？" rows="2"></textarea></div>
+    <div class="form-group"><label>改进项</label>
+      <div id="improvementEditor"><div class="imp-row"><input placeholder="改进项 1"><button class="remove-btn" onclick="removeImp(this)">×</button></div></div>
+      <button class="add-btn" onclick="addImp()">+ 添加改进项</button>
+    </div>
+    <div class="form-group"><label>更新说明（可选）</label><input type="text" id="editMessage" placeholder="例如：优化了改进方案"></div>
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="closeModal()">取消</button>
+      <button class="btn btn-primary" id="saveBtn" onclick="saveDecision()">保存</button>
+    </div>
+    <div id="editError" class="error-msg"></div>
+  </div>
+</div>
+
+<script>
+const API = window.location.origin;
+let token = localStorage.getItem('token') || '';
+let user = JSON.parse(localStorage.getItem('user') || 'null');
+let curId = null, editing = false;
+
+function $(id){return document.getElementById(id)}
+function esc(s){const d=document.createElement('div');d.textContent=s;return d.innerHTML}
+function fmt(d){if(!d)return'';const t=new Date(d);return t.toLocaleString('zh-CN',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'})}
+function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2500)}
+
+async function api(path,opts={}){
+  const h={'Content-Type':'application/json'};
+  if(token)h['Authorization']='Bearer '+token;
+  const r=await fetch(API+path,{...opts,headers:{...h,...opts.headers}});
+  const d=await r.json();
+  if(!r.ok)throw new Error(d.error||'请求失败');
+  return d;
+}
+
+let mathAnswer = 0;
+
+// 加载数学题
+async function loadMathQuestion(){
+  try{
+    const d=await api('/api/auth/math-question');
+    $('mathQuestion').textContent=d.question;
+    mathAnswer=d.answer;
+  }catch(e){$('mathQuestion').textContent='加载失败，刷新重试'}
+}
+
+// 页面加载时获取题目
+loadMathQuestion();
+
+if(token&&user)enterApp();
+
+async function handleLogin(){
+  const u=$('loginUsername').value.trim();
+  const ans=parseInt($('mathAnswer').value);
+  if(!u){$('loginError').textContent='请输入你的名字';return}
+  if(isNaN(ans)){$('loginError').textContent='请输入计算结果';return}
+  if(ans!==mathAnswer){$('loginError').textContent='计算结果不正确，再试试';loadMathQuestion();$('mathAnswer').value='';return}
+  try{
+    const d=await api('/api/auth/login',{method:'POST',body:JSON.stringify({username:u})});
+    token=d.token;user=d.user;
+    localStorage.setItem('token',token);localStorage.setItem('user',JSON.stringify(user));
+    enterApp();
+  }catch(e){$('loginError').textContent=e.message}
+}
+
+function enterApp(){
+  $('loginPage').classList.add('hidden');$('app').classList.remove('hidden');
+  $('usernameDisplay').textContent=user.username;
+  $('userAvatar').textContent=user.username[0].toUpperCase();
+  loadList();
+}
+
+function logout(){
+  token='';user=null;
+  localStorage.removeItem('token');localStorage.removeItem('user');
+  $('app').classList.add('hidden');$('loginPage').classList.remove('hidden');
+}
+
+function toggleMenu(){$('userMenu').classList.toggle('hidden')}
+document.addEventListener('click',function(e){if(!e.target.closest('.user-info'))$('userMenu').classList.add('hidden')});
+
+async function genInvite(){
+  $('userMenu').classList.add('hidden');
+  try{const d=await api('/api/auth/invite-code',{method:'POST'});toast('邀请码: '+d.code)}catch(e){toast('生成失败')}
+}
+
+async function loadList(){
+  $('loadingView').classList.remove('hidden');$('decisionListView').classList.add('hidden');
+  try{
+    const d=await api('/api/decisions');
+    const list=$('decisionList');list.innerHTML='';
+    if(d.decisions.length===0){$('emptyState').classList.remove('hidden')}
+    else{
+      $('emptyState').classList.add('hidden');
+      d.decisions.forEach(function(dd){
+        const c=document.createElement('div');c.className='decision-card';
+        c.onclick=function(){openDetail(dd.id)};
+        const tags=(dd.improvements||[]).map(function(_,i){return'<span class="tag">改进'+(i+1)+'</span>'}).join('');
+        c.innerHTML='<h3>'+esc(dd.title)+'</h3>'+
+          '<div class="meta"><span>👤 '+esc(dd.creator_name)+'</span><span>📅 '+fmt(dd.updated_at)+'</span><span>📋 '+dd.versionCount+' 个版本</span></div>'+
+          '<div class="preview">'+esc(dd.decision)+'</div>'+(tags?'<div>'+tags+'</div>':'');
+        list.appendChild(c);
+      });
+    }
+  }catch(e){toast('加载失败: '+e.message)}
+  $('loadingView').classList.add('hidden');$('decisionListView').classList.remove('hidden');
+}
+
+function showCreate(){
+  editing=false;$('modalTitle').textContent='创建决策';$('saveBtn').textContent='创建';
+  $('editTitle').value='';$('editDecision').value='';$('editReason').value='';$('editEffect').value='';$('editMessage').value='';$('editError').textContent='';
+  $('improvementEditor').innerHTML='<div class="imp-row"><input placeholder="改进项 1"><button class="remove-btn" onclick="removeImp(this)">×</button></div>';
+  $('editModal').classList.remove('hidden');
+}
+
+function showEdit(){
+  if(!curId)return;
+  editing=true;$('modalTitle').textContent='编辑决策';$('saveBtn').textContent='保存修改';$('editError').textContent='';
+  $('editTitle').value=$('detailTitle').textContent;
+  $('editDecision').value=$('detailDecision').textContent;
+  $('editReason').value=$('detailReason').textContent;
+  $('editEffect').value=$('detailEffect').textContent;
+  $('editMessage').value='';
+  const imps=$('detailImprovements').querySelectorAll('.improvement-item');
+  $('improvementEditor').innerHTML='';
+  if(imps.length===0){
+    $('improvementEditor').innerHTML='<div class="imp-row"><input placeholder="改进项 1"><button class="remove-btn" onclick="removeImp(this)">×</button></div>';
+  }else{
+    imps.forEach(function(imp,i){
+      $('improvementEditor').innerHTML+='<div class="imp-row"><input value="'+esc(imp.querySelector('.text').textContent)+'" placeholder="改进项 '+(i+1)+'"><button class="remove-btn" onclick="removeImp(this)">×</button></div>';
+    });
+  }
+  $('editModal').classList.remove('hidden');
+}
+
+function addImp(){
+  const e=$('improvementEditor'),c=e.querySelectorAll('.imp-row').length+1;
+  const d=document.createElement('div');d.className='imp-row';
+  d.innerHTML='<input placeholder="改进项 '+c+'"><button class="remove-btn" onclick="removeImp(this)">×</button>';
+  e.appendChild(d);
+}
+function removeImp(btn){if($('improvementEditor').querySelectorAll('.imp-row').length>1)btn.closest('.imp-row').remove()}
+function closeModal(){$('editModal').classList.add('hidden')}
+
+async function saveDecision(){
+  const title=$('editTitle').value.trim(),decision=$('editDecision').value.trim();
+  const reason=$('editReason').value.trim(),effect=$('editEffect').value.trim(),msg=$('editMessage').value.trim();
+  if(!title||!decision){$('editError').textContent='标题和决策内容不能为空';return}
+  const imps=[];
+  $('improvementEditor').querySelectorAll('.imp-row input').forEach(function(i){if(i.value.trim())imps.push(i.value.trim())});
+  try{
+    if(editing&&curId){
+      await api('/api/decisions/'+curId,{method:'PUT',body:JSON.stringify({title,decision,reason,expectedEffect:effect,improvements:imps,message:msg})});
+      toast('已更新');closeModal();openDetail(curId);
+    }else{
+      await api('/api/decisions',{method:'POST',body:JSON.stringify({title,decision,reason,expectedEffect:effect,improvements:imps})});
+      toast('创建成功');closeModal();loadList();
+    }
+  }catch(e){$('editError').textContent=e.message}
+}
+
+async function openDetail(id){
+  curId=id;$('detailPage').classList.remove('hidden');
+  $('detailBody').innerHTML='<div class="loading"><div class="spinner"></div></div>';
+  try{
+    const d=await api('/api/decisions/'+id),dd=d.decision;
+    $('detailTitle').textContent=dd.title;
+    let html='';
+    html+='<div class="detail-section"><h3>📌 决策</h3><div class="content" id="detailDecision">'+esc(dd.decision)+'</div></div>';
+    html+='<div class="detail-section"><h3>💡 决策产生原因</h3><div class="content" id="detailReason">'+esc(dd.reason||'未填写')+'</div></div>';
+    html+='<div class="detail-section"><h3>🎯 期望的效果</h3><div class="content" id="detailEffect">'+esc(dd.expected_effect||'未填写')+'</div></div>';
+    html+='<div class="detail-section" id="detailImprovements"><h3>✅ 改进项</h3>';
+    if(!dd.improvements||dd.improvements.length===0)html+='<div class="content" style="color:var(--text2)">暂无改进项</div>';
+    else dd.improvements.forEach(function(imp,i){html+='<div class="improvement-item"><div class="num">'+(i+1)+'</div><div class="text">'+esc(imp.content)+'</div></div>'});
+    html+='</div>';
+    html+='<div class="detail-section"><h3>🕐 版本历史</h3><div class="timeline">';
+    if(!dd.versions||dd.versions.length===0)html+='<div style="color:var(--text2);padding:12px 0">暂无版本记录</div>';
+    else dd.versions.forEach(function(v){
+      html+='<div class="timeline-item"><div class="time">'+fmt(v.created_at)+'</div><div class="msg">'+esc(v.message)+'</div><div class="author">👤 '+esc(v.author_name)+'</div>';
+      html+='<div class="actions"><button class="btn btn-sm btn-secondary" onclick="previewVersion(\''+v.id+'\')">查看</button><button class="btn btn-sm btn-secondary" onclick="rollback(\''+v.id+'\')">回滚</button></div></div>';
+    });
+    html+='</div></div>';
+    $('detailBody').innerHTML=html;
+  }catch(e){$('detailBody').innerHTML='<div style="text-align:center;padding:40px;color:var(--danger)">加载失败: '+e.message+'</div>'}
+}
+
+function closeDetail(){curId=null;$('detailPage').classList.add('hidden');loadList()}
+
+async function delDecision(){
+  if(!curId||!confirm('确定删除？不可撤销。'))return;
+  try{await api('/api/decisions/'+curId,{method:'DELETE'});toast('已删除');closeDetail()}catch(e){toast('删除失败')}
+}
+
+async function previewVersion(vid){
+  try{
+    const d=await api('/api/decisions/'+curId+'/versions/'+vid),v=d.version,s=v.snapshot;
+    let html='';
+    html+='<div class="detail-section"><h3>📌 决策</h3><div class="content">'+esc(s.decision)+'</div></div>';
+    html+='<div class="detail-section"><h3>💡 决策产生原因</h3><div class="content">'+esc(s.reason||'未填写')+'</div></div>';
+    html+='<div class="detail-section"><h3>🎯 期望的效果</h3><div class="content">'+esc(s.expected_effect||'未填写')+'</div></div>';
+    html+='<div class="detail-section"><h3>✅ 改进项</h3>';
+    if(!s.improvements||s.improvements.length===0)html+='<div class="content" style="color:var(--text2)">暂无改进项</div>';
+    else s.improvements.forEach(function(imp,i){html+='<div class="improvement-item"><div class="num">'+(i+1)+'</div><div class="text">'+esc(typeof imp==='string'?imp:imp.content)+'</div></div>'});
+    html+='</div>';
+    html+='<div style="text-align:center;padding:16px"><button class="btn btn-primary btn-sm" onclick="rollback(\''+vid+'\')">回滚到此版本</button>';
+    html+='<button class="btn btn-secondary btn-sm" onclick="openDetail(\''+curId+'\')" style="margin-left:8px">返回最新</button></div>';
+    $('detailBody').innerHTML=html;
+    $('detailTitle').textContent='📋 '+s.title+' (历史版本)';
+  }catch(e){toast('加载失败')}
+}
+
+async function rollback(vid){
+  if(!confirm('确定回滚？当前修改将被覆盖。'))return;
+  try{await api('/api/decisions/'+curId+'/rollback/'+vid,{method:'POST'});toast('回滚成功');openDetail(curId)}catch(e){toast('回滚失败')}
+}
+</script>
+</body>
+</html>

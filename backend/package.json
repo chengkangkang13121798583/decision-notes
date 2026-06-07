@@ -1,0 +1,21 @@
+{
+  "name": "decision-notes",
+  "version": "1.0.0",
+  "description": "决策改进笔记 - 多人协作编辑",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node src/index.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "cors": "^2.8.6",
+    "express": "^5.2.1",
+    "jsonwebtoken": "^9.0.3",
+    "pg": "^8.13.0",
+    "uuid": "^14.0.0"
+  }
+}
